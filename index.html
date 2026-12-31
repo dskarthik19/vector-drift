@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VECTOR DRIFT — Neon Roguelike Arena Survivor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Full-Viewport Canvas -->
+    <canvas id="gameCanvas" aria-label="Vector Drift Arena Canvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+        <div class="hud-top">
+            <div class="hud-group hud-left">
+                <div class="stat-bar hp-bar">
+                    <div class="stat-bar-fill" id="hpFill"></div>
+                    <span class="stat-bar-label" id="hpText">100 / 100 HP</span>
+                </div>
+                <div class="stat-bar xp-bar">
+                    <div class="stat-bar-fill" id="xpFill"></div>
+                    <span class="stat-bar-label" id="xpText">LVL 1 &bull; 0%</span>
+                </div>
+                <div class="dash-pill" id="dashPill">
+                    <span class="dash-dot" id="dashDot"></span>
+                    <span id="dashText">DASH READY</span>
+                </div>
+            </div>
+
+            <div class="hud-center">
+                <div class="wave-badge" id="waveText">WAVE 1</div>
+                <div class="timer-text mono" id="timerText">00:00</div>
+            </div>
+
+            <div class="hud-group hud-right">
+                <div class="score-block">
+                    <div class="score-label">SCORE</div>
+                    <div class="score-val mono" id="scoreText">0</div>
+                </div>
+                <div class="combo-pill hidden" id="comboPill">×1</div>
+                <div class="hud-actions">
+                    <button type="button" class="icon-btn" id="autoFireBtn" title="Toggle Auto-Fire [F]">AUTO</button>
+                    <button type="button" class="icon-btn" id="muteBtn" title="Mute / Unmute [M]">SFX</button>
+                    <button type="button" class="icon-btn" id="pauseBtn" title="Pause [P / Esc]">II</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boss Health Bar -->
+        <div id="bossBarWrap" class="boss-bar-wrap hidden">
+            <div class="boss-name" id="bossName">AEGIS TITAN</div>
+            <div class="boss-bar">
+                <div class="boss-bar-fill" id="bossFill"></div>
+            </div>
+        </div>
+
+        <!-- Wave Banner Announcement -->
+        <div id="waveBanner" class="wave-banner hidden">WAVE 1</div>
+
+        <!-- Active Upgrade Chips -->
+        <div id="activeUpgradesStrip" class="upgrades-strip"></div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touchControls" class="touch-controls hidden">
+        <div id="joystickZone" class="joystick-zone">
+            <div id="joystickKnob" class="joystick-knob"></div>
+        </div>
+        <button type="button" id="touchDashBtn" class="touch-dash-btn">DASH</button>
+    </div>
+
+    <!-- Title Screen Overlay -->
+    <div id="titleOverlay" class="overlay">
+        <div class="title-card">
+            <div class="eyebrow">NEON ROGUELIKE ARENA SURVIVOR</div>
+            <h1 class="game-title">VECTOR<br><span>DRIFT</span></h1>
+            <p class="subtitle">
+                Outmaneuver relentless synth swarms, chain devastating roguelike upgrades,
+                and survive multi-phase boss fortresses.
+            </p>
+            <div class="title-actions">
+                <button type="button" id="playBtn" class="btn-neon">LAUNCH RUN</button>
+                <label class="toggle-chip">
+                    <input type="checkbox" id="startAutoFire" checked>
+                    <span>Auto-Aim &amp; Fire</span>
+                </label>
+            </div>
+            <div class="controls-grid">
+                <div><kbd>WASD</kbd> / <kbd>ARROWS</kbd> Move</div>
+                <div><kbd>SPACE</kbd> / <kbd>SHIFT</kbd> Phase Dash</div>
+                <div><kbd>MOUSE</kbd> Aim &amp; Shoot</div>
+                <div><kbd>F</kbd> Auto-Fire &bull; <kbd>M</kbd> SFX &bull; <kbd>P</kbd> Pause</div>
+            </div>
+            <div class="best-strip" id="titleBestStrip">
+                BEST SCORE: <strong id="bestScoreDisplay">0</strong> &bull;
+                BEST WAVE: <strong id="bestWaveDisplay">0</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level-Up Upgrade Selection Overlay -->
+    <div id="upgradeOverlay" class="overlay hidden">
+        <div class="upgrade-modal">
+            <div class="eyebrow accent">SYSTEM OVERCLOCK &bull; LEVEL UP</div>
+            <h2 class="modal-title">CHOOSE AN UPGRADE</h2>
+            <p class="subtitle small">Keys <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> to select instantly</p>
+            <div id="upgradeCards" class="upgrade-cards"></div>
+        </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay hidden">
+        <div class="compact-card">
+            <h2 class="modal-title">PAUSED</h2>
+            <div class="btn-stack">
+                <button type="button" id="resumeBtn" class="btn-neon">RESUME</button>
+                <button type="button" id="restartPauseBtn" class="btn-ghost">RESTART RUN</button>
+                <button type="button" id="quitBtn" class="btn-ghost">TITLE SCREEN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay hidden">
+        <div class="gameover-card">
+            <div class="eyebrow danger" id="newBestTag">RUN TERMINATED</div>
+            <h2 class="modal-title">SIGNAL LOST</h2>
+            <div class="summary-grid">
+                <div class="summary-box"><span>SCORE</span><strong id="goScore" class="mono">0</strong></div>
+                <div class="summary-box"><span>WAVE</span><strong id="goWave" class="mono">1</strong></div>
+                <div class="summary-box"><span>LEVEL</span><strong id="goLevel" class="mono">1</strong></div>
+                <div class="summary-box"><span>KILLS</span><strong id="goKills" class="mono">0</strong></div>
+                <div class="summary-box"><span>TIME</span><strong id="goTime" class="mono">00:00</strong></div>
+                <div class="summary-box"><span>BEST</span><strong id="goBest" class="mono">0</strong></div>
+            </div>
+            <div id="leaderboardWrap" class="leaderboard-wrap"></div>
+            <div class="title-actions">
+                <button type="button" id="retryBtn" class="btn-neon">PLAY AGAIN</button>
+                <button type="button" id="homeBtn" class="btn-ghost">TITLE SCREEN</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/audio.js"></script>
+    <script src="js/upgrades.js"></script>
+    <script src="js/entities.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
